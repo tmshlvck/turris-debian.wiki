@@ -1,15 +1,19 @@
 # Generating Debian image
 
-This repository contains script **create-medkit.sh** which creates image called **omnia-medkit.tar.gz** - it is the OS image for Turris Omnia reflash utility. The utility is placed in the Turris Omnia rescue system that resides in SPI flash next to U-Boot. You can enter the rescue system and run re-flash utility by long-pressing of reset button.
+This repository contains the script **create-medkit.sh** which creates an image called **omnia-medkit.tar.gz**.
 
-When the reset button is pressed the LEDs form a one-bit counter that increases each 2 seconds. The counter indicate the boot state:
+This tar.gz is the OS image for Turris Omnia reflash utility. The utility resides in the Turris Omnia rescue system in SPI flash, next to U-Boot. The main system is placed on eMMC drive, which is independent from the SPI flash.
+
+You can enter the rescue system and run re-flash utility by long-pressing of reset button.
+
+When the reset button is depressed the LEDs form a one-bit counter that increases each 2 seconds. The counter indicate the boot mode:
 * 1=normal
 * 2=snapshot rollback
 * 3=factory reset
 * 4=re-flash
 * 5=rescue shell
 
-LEDs slowly change color from green to red to indicate time to next LED.
+LEDs slowly change color from green to red to indicate time to next LED. The resulting boot mode depends on number of LEDs lit at the moment of releasing the reset button.
 
 # Installation of Debian image on Turris Omnia router
 
@@ -20,7 +24,7 @@ It is extremely simple:
 * Format the partition with ext2/3/4.
 * Write the resulting omnia-medkit.tar.gz to the partition. Unmount.
 * Plug the USB flash to Turris Omnia.
-* Depress reset button and wait until 4 LEDs are lit.
+* Depress reset button and wait until 4 LEDs are lit. Then release.
 * Connect serial console and wait for Debian image to boot. It will take 1-2 minutes.
 
 
