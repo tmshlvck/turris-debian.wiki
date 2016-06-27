@@ -12,3 +12,49 @@ Moreover there are additional files in the /sys filesystem that allow setting of
 
 ## Kernel LED driver sysfs interface
 
+### LED names
+
+```
+LED 0 = user2
+LED 1 = user1
+LED 2 = pci3
+LED 3 = pci2
+LED 4 = pci1
+LED 5 = wan
+LED 6 = lan4
+LED 7 = lan3
+LED 8 = lan2
+LED 9 = lan1
+LED 10 = lan0
+LED 11 = power
+LED 12 = all
+```
+
+The names corresponds to the symbols on the prototype aluminium enclosure.
+
+### Sysfs interface
+
+The sysfs interface is accessible in the following path for each LED:
+`/sys/devices/platform/soc/soc:internal-regs/f1011000.i2c/i2c-0/i2c-1/1-002b/leds/omnia-led:<name>/`
+
+The available files are:
+* autonomous - Read/write bool (1 or 0). autonomous=1 -> the kernel LED interface commands are ignored and the MCU blinks autonomously according to default LED mapping; autonomous=0 -> kernel LED driver drives the LED.
+* color - Read/write tuple of three bytes representing R G and B color fill in decimal format.
+* brightness - Standard LED interface to get/set the brightness manually.
+* trigger - Standard LED interface to get/set the kernel trigger.
+
+In addition to that we have the global brightness (or global brightness limit) which is value from 0 to 100 (roughly in %, but it is the PWM ratio and the brightness seems to be non-linear). The global brightness get/set file is `/sys/devices/platform/soc/soc:internal-regs/f1011000.i2c/i2c-0/i2c-1/1-002b/global_brightness`.
+
+## Examples
+
+### Set user1 LED to kernel driver mode
+
+`echo 0 > /sys/devices/platform/soc/soc:internal-regs/f1011000.i2c/i2c-0/i2c-1/1-002b/leds/omnia-led:user1/autonomous`
+
+### Set color of user1 LED to green
+
+`echo "0 255 0" > /sys/devices/platform/soc/soc:internal-regs/f1011000.i2c/i2c-0/i2c-1/1-002b/leds/omnia-led:user1/color`
+
+### Set a mmc0 trigger to user1 LED
+
+`echo mmc0 > /sys/devices/platform/soc/soc:internal-regs/f1011000.i2c/i2c-0/i2c-1/1-002b/leds/omnia-led:user1/trigger`
