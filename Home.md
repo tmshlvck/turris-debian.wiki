@@ -17,6 +17,9 @@ LEDs slowly change color from green to red to indicate time to next LED. The res
 
 # Installation of Debian image on Turris Omnia router
 
+Keep in mind that you need the following packages installed prior to running following steps:
+* kernel-package (virtual meta-package providing among others needed "make-kpkg" command, around 800 MB).
+
 It is extremely simple:
 * Just take any USB flash.
 * Create a msdos disklabel on the disk.
