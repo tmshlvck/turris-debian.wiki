@@ -17,10 +17,11 @@ LEDs slowly change color from green to red to indicate time to next LED. The res
 
 # Installation of Debian image on Turris Omnia router
 
-Keep in mind that you need the following packages installed prior to running following steps:
-* kernel-package (virtual meta-package providing among others needed "make-kpkg" command, around 800 MB).
-* binutils-arm-linux-gnueabihf
-* gcc-arm-linux-gnueabihf (around 17 MB)
+Prerequisites (as stated on create-kernel.sh script code header which is called by create-medkit.sh):
+* git
+* gcc-arm-linux-gnueabihf
+* devscripts
+* kernel-package
 
 It is extremely simple:
 * Just take any USB flash.
