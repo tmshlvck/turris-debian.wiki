@@ -19,6 +19,8 @@ LEDs slowly change color from green to red to indicate time to next LED. The res
 
 Keep in mind that you need the following packages installed prior to running following steps:
 * kernel-package (virtual meta-package providing among others needed "make-kpkg" command, around 800 MB).
+* binutils-arm-linux-gnueabihf
+* gcc-arm-linux-gnueabihf (around 17 MB)
 
 It is extremely simple:
 * Just take any USB flash.
