@@ -1,3 +1,11 @@
+# Requisites
+
+The following packages on debian(-based) systems:
+* git
+* gcc-arm-linux-gnueabihf
+* devscripts
+* kernel-package
+
 # Generating Debian image
 
 This repository contains the script **create-medkit.sh** which creates an image called **omnia-medkit.tar.gz**.
@@ -16,12 +24,6 @@ When the reset button is depressed the LEDs form a one-bit counter that increase
 LEDs slowly change color from green to red to indicate time to next LED. The resulting boot mode depends on number of LEDs lit at the moment of releasing the reset button.
 
 # Installation of Debian image on Turris Omnia router
-
-Prerequisites (as stated on create-kernel.sh script code header which is called by create-medkit.sh):
-* git
-* gcc-arm-linux-gnueabihf
-* devscripts
-* kernel-package
 
 It is extremely simple:
 * Just take any USB flash.
