@@ -45,7 +45,7 @@ It is also simple:
 * Connect a serial console to the router.
 * Stop boot in U-Boot.
 * Create the following debboot and debbootargs environment variables.
-* You can now boot to Debian by stopping boot in U-Boot and issuing a command `run deboot`.
+* You can now boot to Debian by stopping boot in U-Boot and issuing a command `run debboot`.
 
 The U-Boot commands for creating the debboot and debootargs:
 ```
