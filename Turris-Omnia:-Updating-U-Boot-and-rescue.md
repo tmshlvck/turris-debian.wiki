@@ -15,9 +15,18 @@ tar xf data.tar.gz
 cd usr/share/omnia/
 flash_eraseall /dev/mtd0
 nandwrite /dev/mtd0 uboot-devel
+cd ../../../..
+rm -rf tmp
 
+mkdir tmp; cd tmp/
 wget https://repo.turris.cz/hbl/omnia/packages/turrispackages/rescue-image_3.2-1_arm_cortex-a9_vfpv3.ipk
-TODO
+tar xf rescue-image_3.2-1_arm_cortex-a9_vfpv3.ipk
+tar xf data.tar.gz
+cd usr/share/rescue-image/
+flash_eraseall /dev/mtd1
+nandwrite /dev/mtd1 image.fit.lzma
+cd ../../../..
+rm -rf tmp
 ```
 
 ### Building from sources
