@@ -6,11 +6,18 @@ Needed sources are:
 
 ### Download needed files from official TurrisOS distro and extract them from ipk packages
 
-```
-wget https://repo.turris.cz/hbl/omnia/packages/turrispackages/u-boot-omnia_2019-07-7_arm_cortex-a9_vfpv3.ipk
-wget https://repo.turris.cz/hbl/omnia/packages/turrispackages/rescue-image_3.2-1_arm_cortex-a9_vfpv3.ipk
-tar xf ... TODO
 
+```
+mkdir tmp/; cd tmp/
+wget https://repo.turris.cz/hbl/omnia/packages/turrispackages/u-boot-omnia_2019-07-7_arm_cortex-a9_vfpv3.ipk
+tar xf u-boot-omnia_2019-07-7_arm_cortex-a9_vfpv3.ipk
+tar xf data.tar.gz
+cd usr/share/omnia/
+flash_eraseall /dev/mtd0
+nandwrite /dev/mtd0 uboot-devel
+
+wget https://repo.turris.cz/hbl/omnia/packages/turrispackages/rescue-image_3.2-1_arm_cortex-a9_vfpv3.ipk
+TODO
 ```
 
 ### Building from sources
