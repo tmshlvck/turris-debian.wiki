@@ -66,3 +66,84 @@ The U-Boot commands for creating the debboot and debootargs:
 setenv debboot 'setenv bootargs $debbootargs; btrload mmc 0 0x01000000 boot/zImage @debian; btrload mmc 0 0x02000000 boot/dtb @debian; bootz 0x01000000 - 0x02000000'
 setenv debbootargs "earlyprintk console=ttyS0,115200 rootfstype=btrfs rootdelay=2 root=b301 rootflags=subvol=@debian,commit=5 rw"
 ```
+
+# Installation of Debian on Turris Omnia router with mSATA SSD
+
+## Further prerequisites:
+* latest u-boot
+* mSATA SSD which will be put into slot "CN7" after preparation
+* omnia-medkit-date.tar.gz which contains the debian os
+
+_side note: the following procedure is testet with the omnia-medkit-20210609.tar on a turris omnia (black edition)_
+
+## Preparing the mSATA SSD:
+list all disks and find the correct SSD device, in this case we use sda
+```
+fdisk -l
+```
+
+format sda to dos table (additionally you can use the option bootable) - **Attention! All data on the selected device will be erased!**
+```
+cfdisk /dev/sda
+```
+
+check the partitions -> the sda device now has the partition sda1
+```
+lsblk
+```
+
+format the created partition to btrfs
+```
+mkfs.btrfs -f /dev/sda1
+```
+
+create a directory and mount the SSD
+```
+mkdir /mnt/ssd
+mount /dev/sda1 /mnt/ssd
+```
+
+create the "@" subvol
+```
+btrfs subvol create /mnt/ssd/@
+```
+
+extract the debian files onto the SSD (change your file destination accordingly) and generate a symlink for the boot.scr
+```
+cd /mnt/ssd/@
+tar -xzf /home/omnia-medkit-*.tar.gz
+ln -s \@/boot/boot.scr /mnt/ssd/boot.scr
+```
+
+delete the boot.scr file and generate a new one
+```
+cd /mnt/ssd/@/boot
+rm boot.scr
+nano boot.txt
+```
+
+change all the following parameters and save & close the file:
+`mmc 0` to `scsi 0:1` and `root=b301` to `root=/dev/sda1`
+
+generate a new boot.csr file and then unmount the SSD
+```
+mkimage -T script -C none -n boot -d /mnt/ssd/@/boot/boot.txt /mnt/ssd/@/boot/boot.scr
+cd
+umount /mnt/ssd
+```
+
+## Preparing the boot environment and first boot
+Boot the Turris Omnia with a connected serial console and prevent it from autobooting (press any key to stop autoboot). Following commands are needed to set the correct boot-order/ directory.
+```
+setenv boot_prefixes / /boot/ /@/boot/
+setenv boot_targets scsi0 mmc0 usb0 pxe dhcp
+setenv bootargs 'earlyprintk console=ttyS0,115200 rootfstype=btrfs rootwait root=/dev/sda1 rootflags=subvol=@,commit=5 rw'
+saveenv
+boot
+```
+
+## Checking the installation
+* log in with default credentials: root - turris
+* use the `mount` command and search for the line "/dev/sda1 on / type btrfs"
+
+If you can find the mentioned line, the installation was **succesfull**.
