@@ -1,3 +1,5 @@
+This applies to Turris Omnia
+
 Stop U-Boot to prompt and run the following (assuming we want to update the rescue image and we have the image on USB flash disk in path `usr/share/rescue-image/image.fit.lzma`).
 
 ```
