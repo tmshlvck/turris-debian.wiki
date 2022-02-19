@@ -119,7 +119,7 @@ ln -s \@/boot/boot.scr /mnt/ssd/boot.scr
 chroot to the new root on the SSD and re-generate the `boot.scr`:
 ```
 chroot /mnt/ssd/\@/
-/etc/kernel/postinst.d/z99-genbootscr /dev/sda1
+/etc/kernel/postinst.d/z99-genbootscr -r /dev/sda1
 ```
 Expected output:
 ```
@@ -135,8 +135,9 @@ Entry Point:  00000000
 Contents:
    Image 0: 1359 Bytes = 1.33 KiB = 0.00 MiB
 ```
-Leave the chroot:
+Replace root block device in `/etc/fstab` and leave the chroot:
 ```
+sed -i 's%/dev/mmcblk0p1%/dev/sda1%' /etc/fstab
 exit
 ```
 
