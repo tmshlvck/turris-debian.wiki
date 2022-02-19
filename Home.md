@@ -74,7 +74,8 @@ setenv debbootargs "earlyprintk console=ttyS0,115200 rootfstype=btrfs rootdelay=
 * mSATA SSD which will be put into slot "CN7" after preparation
 * omnia-medkit-date.tar.gz which contains the debian os
 
-_side note: the following procedure is testet with the omnia-medkit-20210609.tar on a turris omnia (black edition)_
+_side note: the following procedure has been tested with the omnia-medkit-20210609.tar on a turris omnia (black edition)_
+_side note: It should work universally though. (Tested with bullseye images.)_
 
 ## Preparing the mSATA SSD:
 list all disks and find the correct SSD device, in this case we use sda
@@ -115,32 +116,65 @@ tar -xzf /home/omnia-medkit-*.tar.gz
 ln -s \@/boot/boot.scr /mnt/ssd/boot.scr
 ```
 
-delete the boot.scr file and generate a new one
+chroot to the new root on the SSD and re-generate the `boot.scr`:
 ```
-cd /mnt/ssd/@/boot
-rm boot.scr
-nano boot.txt
+chroot /mnt/ssd/\@/
+/etc/kernel/postinst.d/z99-genbootscr /dev/sda1
+```
+Expected output:
+```
+Root device: /dev/sda1
+Kernel Image: /boot/vmlinuz-5.10.0-9-armmp
+InitRD: /boot/initrd.img-5.10.0-9-armmp
+Image Name:   boot
+Created:      Sat Feb 19 00:54:36 2022
+Image Type:   PowerPC Linux Script (uncompressed)
+Data Size:    1367 Bytes = 1.33 KiB = 0.00 MiB
+Load Address: 00000000
+Entry Point:  00000000
+Contents:
+   Image 0: 1359 Bytes = 1.33 KiB = 0.00 MiB
+```
+```
+exit
 ```
 
-change all the following parameters and save & close the file:
-`mmc 0` to `scsi 0:1` and `root=b301` to `root=/dev/sda1`
-
-generate a new boot.csr file and then unmount the SSD
+Check the resulting `boot.csr` file and then unmount the SSD
 ```
-mkimage -T script -C none -n boot -d /mnt/ssd/@/boot/boot.txt /mnt/ssd/@/boot/boot.scr
-cd
+cat /mnt/ssd/boot.scr
+```
+Expect:
+```
+'V{�ƶb?�W��?DbootOsetenv bootargs "earlyprintk console=$console pcie_aspm=off root=/dev/sda1 rootdelay=2 rootflags=subvol=@,commit=5 rw"
+setenv omnia_boot_prep 'scsi scan;'
+setenv omnia_boot_lk 'load scsi 0 ${kernel_addr_r} /@/boot/vmlinuz-5.10.0-9-armmp'
+setenv omnia_boot_ldt_phy 'load scsi 0 ${fdt_addr_r} /@/boot/armada-385-turris-omnia-phy.dtb'
+setenv omnia_boot_ldt_sfp 'load scsi 0 ${fdt_addr_r} /@/boot/armada-385-turris-omnia-sfp.dtb'
+setenv omnia_fixup_mac0 'setexpr fmac0 gsub : " " $ethaddr; fdt resize; fdt set /soc/internal-regs/ethernet@70000 local-mac-address "[${fmac0}]"'
+setenv omnia_fixup_mac1 'setexpr fmac1 gsub : " " $eth1addr; fdt resize; fdt set /soc/internal-regs/ethernet@30000 local-mac-address "[${fmac1}]"'
+setenv omnia_fixup_mac2 'setexpr fmac2 gsub : " " $eth2addr; fdt resize; fdt set /soc/internal-regs/ethernet@34000 local-mac-address "[${fmac2}]"'
+setenv omnia_boot_lrd 'load scsi 0 ${ramdisk_addr_r} /@/boot/initrd.img-5.10.0-9-armmp'
+setenv omnia_boot_brd 'bootz ${kernel_addr_r} ${ramdisk_addr_r}:0x${filesize} ${fdt_addr_r};'
+setenv omnia_boot 'run omnia_boot_prep; run omnia_boot_lk; if gpio input gpio@71_4; then echo SFP; run omnia_boot_ldt_sfp; else echo PHY; run omnia_boot_ldt_phy; fi; fdt addr ${fdt_addr_r}; run omnia_fixup_mac0; run omnia_fixup_mac1; run omnia_fixup_mac2; run omnia_boot_lrd; run omnia_boot_brd'
+```
+
+And finally:
+```
 umount /mnt/ssd
 ```
 
 ## Preparing the boot environment and first boot
 Boot the Turris Omnia with a connected serial console and prevent it from autobooting (press any key to stop autoboot). Following commands are needed to set the correct boot-order/ directory.
 ```
-setenv boot_prefixes / /boot/ /@/boot/
-setenv boot_targets scsi0 mmc0 usb0 pxe dhcp
-setenv bootargs 'earlyprintk console=ttyS0,115200 rootfstype=btrfs rootwait root=/dev/sda1 rootflags=subvol=@,commit=5 rw'
-saveenv
+saveenv boot_targets "scsi0 mmc0 usb0 pxe dhcp"
 boot
 ```
+
+Or use userspace utility before reboot:
+```
+fw_setenv boot_targets "scsi0 mmc0 usb0 pxe dhcp"
+```
+(With this the entire switchover to SSD can be done without serial console, however it is recommended to have a serial cable handy when attempting this procedure.)
 
 ## Checking the installation
 * log in with default credentials: root - turris
