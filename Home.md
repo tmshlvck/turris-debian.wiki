@@ -135,6 +135,7 @@ Entry Point:  00000000
 Contents:
    Image 0: 1359 Bytes = 1.33 KiB = 0.00 MiB
 ```
+Leave the chroot:
 ```
 exit
 ```
