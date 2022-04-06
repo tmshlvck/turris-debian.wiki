@@ -22,7 +22,7 @@ There are numerous guides how to overcome this either by re-building the `ath.o`
 For the time being I went down the easiest but slow route:
 * unpack the current `omnia-medkit-<date>.tar.gz`
 * setup binfmt-misc in the distro to properly execute qemu-static for armhf (this depends on the distro, I used this link to setup my Fedora: https://github.com/junaruga/fedora-workshop-multiarch/blob/master/02.system/README.md)
-* chroot to the unpacked armhf tree: `mount -o bind /proc turris/proc/ ; mount -o bind /dev turris/dev ; mount -o bind /sys turris/syschroot ; /root/turris /bin/bash`
+* chroot to the unpacked armhf tree: `mount -o bind /proc turris/proc/ ; mount -o bind /dev turris/dev ; mount -o bind /sys turris/sys ; chroot /root/turris /bin/bash`
 * Run the following in the Omnia tree
 ```apt-get install build-essential fakeroot
 apt-get build-dep linux`
