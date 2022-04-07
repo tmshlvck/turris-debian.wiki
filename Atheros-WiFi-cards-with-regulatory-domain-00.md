@@ -43,7 +43,7 @@ fakeroot debian/rules binary-generic
 * Then exit the chroot and take the resulting `linux-image-armmp_<version>_armhf.deb` and install it on the Omnia with `dpkg -i <package>.deb`
 
 
-# Links
+### Links
 
 * https://medium.com/@renaudcerrato/how-to-build-your-own-wireless-router-from-scratch-part-3-d54eecce157f
 * https://wiki.debian.org/BuildADebianKernelPackage
@@ -116,3 +116,8 @@ fakeroot make -f debian/rules.gen binary-arch_${ARCH}_${FEATURESET}_${FLAVOUR}
 sudo podman ps --all
 sudo podman rm unruffled_goldwasser
 ```
+### Links
+
+* https://www.debian.org/doc/manuals/debian-kernel-handbook/ch-common-tasks.html#s4.2.2
+* https://wiki.debian.org/HowToCrossBuildAnOfficialDebianKernelPackage
+
