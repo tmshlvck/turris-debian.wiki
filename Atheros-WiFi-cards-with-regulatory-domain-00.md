@@ -25,13 +25,14 @@ For the time being I went down the easiest but slow route:
 * chroot to the unpacked armhf tree: `mount -o bind /proc turris/proc/ ; mount -o bind /dev turris/dev ; mount -o bind /sys turris/sys ; chroot /root/turris /bin/bash`
 * Run the following in the Omnia tree
 ```apt-get install build-essential fakeroot
-apt-get build-dep linux`
+apt-get build-dep linux
 apt-get source linux
 VERSION=$(uname -r)
 cd linux-${VERSION%%-*}
 wget -O - https://gist.github.com/renaudcerrato/02de8b2e8dc013bc71326defd2ef062c/raw/a2db325e520e6442c8c12f7599d64ac1b7596a3e/402-ath_regd_optional.patch | patch -p1 -b
 
 TODO: Fix the config to add CONFIG_ATH_USER_REGD
+sed -i 's/# CONFIG_ATH_USER_REGD is not set/CONFIG_ATH_USER_REGD=y/' debian/build/build_armhf_none_armmp/.config
 
 fakeroot debian/rules clean
 fakeroot debian/rules binary-generic
@@ -42,4 +43,74 @@ fakeroot debian/rules binary-generic
 # Links
 
 * https://medium.com/@renaudcerrato/how-to-build-your-own-wireless-router-from-scratch-part-3-d54eecce157f
-* https://wiki.ubuntu.com/Kernel/BuildYourOwnKernel
+* https://wiki.debian.org/BuildADebianKernelPackage
+
+
+# Alternative approach -- cross-compiling in podman container
+
+```
+sudo podman image pull debian
+sudo mkdir /home/th/build
+sudo podman run --network=host -it --privileged --volume /home/th/build:/build docker.io/library/debian /bin/bash
+sudo podman start -a unruffled_goldwasser
+
+Running the build:
+
+cat > /etc/apt/sources.list <<EOF
+deb http://deb.debian.org/debian bullseye main
+deb-src http://deb.debian.org/debian bullseye main
+deb http://security.debian.org/debian-security bullseye-security main
+deb-src http://security.debian.org/debian-security bullseye-security main
+deb http://deb.debian.org/debian bullseye-updates main
+deb-src http://deb.debian.org/debian bullseye-updates main
+EOF
+
+apt-get update
+apt install fakeroot git kernel-wedge quilt ccache flex bison libssl-dev dh-exec rsync libelf-dev bc crossbuild-essential-armhf procps vim wget devscripts
+
+apt-get build-dep linux
+apt-get source linux
+
+
+cd /build
+wget https://gist.github.com/renaudcerrato/02de8b2e8dc013bc71326defd2ef062c/raw/a2db325e520e6442c8c12f7599d64ac1b7596a3e/402-ath_regd_optional.patch
+
+cd /build/linux-5.10.106/
+
+
+debian/bin/test-patches ../402-ath_regd_optional.patch
+
+# This triplet is defined in
+#   https://salsa.debian.org/kernel-team/linux/tree/master/debian/config/<ARCH>/
+# and its sub-directories.
+# Here is just an example
+ARCH=armhf
+FEATURESET=none
+FLAVOUR=armmp
+
+export $(dpkg-architecture -a$ARCH)
+export PATH=/usr/lib/ccache:$PATH
+# Build profiles is from: https://salsa.debian.org/kernel-team/linux/blob/master/debian/README.source
+export DEB_BUILD_PROFILES="cross nopython nodoc pkg.linux.notools"
+# Enable build in parallel
+export MAKEFLAGS="-j$(($(nproc)*2))"
+# Disable -dbg (debug) package is only possible when distribution="UNRELEASED" in debian/changelog
+export DEBIAN_KERNEL_DISABLE_DEBUG=
+[ "$(dpkg-parsechangelog --show-field Distribution)" = "UNRELEASED" ] &&
+  export DEBIAN_KERNEL_DISABLE_DEBUG=yes
+
+fakeroot make -f debian/rules clean
+fakeroot make -f debian/rules orig
+fakeroot make -f debian/rules source
+
+fakeroot make -f debian/rules.gen setup_${ARCH}_${FEATURESET}_${FLAVOUR}
+echo "CONFIG_ATH_USER_REGD=y" >> debian/build/build_armhf_none_armmp/.config
+fakeroot make -f debian/rules.gen binary-arch_${ARCH}_${FEATURESET}_${FLAVOUR}
+
+
+
+
+# Cleanup
+sudo podman ps --all
+sudo podman rm upbeat_lewin
+```
