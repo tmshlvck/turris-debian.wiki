@@ -121,3 +121,143 @@ sudo podman rm unruffled_goldwasser
 * https://www.debian.org/doc/manuals/debian-kernel-handbook/ch-common-tasks.html#s4.2.2
 * https://wiki.debian.org/HowToCrossBuildAnOfficialDebianKernelPackage
 
+# Working hostapd configs
+
+## /etc/defaults/hostapd
+```
+DAEMON_OPTS=" /etc/hostapd/hostapd5.conf"
+```
+
+## /etc/hostapd/hostapd.conf
+```
+logger_syslog=-1
+logger_syslog_level=2
+
+interface=wlp3s0
+bridge=br0
+driver=nl80211
+
+ctrl_interface=/var/run/hostapd
+ctrl_interface_group=0
+
+country_code=CH
+ieee80211d=1
+
+ssid=xxx
+hw_mode=g
+channel=auto
+
+wpa=2
+auth_algs=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+wpa_pairwise=TKIP CCMP
+wpa_passphrase=xxx
+
+
+wmm_enabled=1
+# Low priority / AC_BK = background
+wmm_ac_bk_cwmin=4
+wmm_ac_bk_cwmax=10
+wmm_ac_bk_aifs=7
+wmm_ac_bk_txop_limit=0
+wmm_ac_bk_acm=0
+# Note: for IEEE 802.11b mode: cWmin=5 cWmax=10
+#
+# Normal priority / AC_BE = best effort
+wmm_ac_be_aifs=3
+wmm_ac_be_cwmin=4
+wmm_ac_be_cwmax=10
+wmm_ac_be_txop_limit=0
+wmm_ac_be_acm=0
+# Note: for IEEE 802.11b mode: cWmin=5 cWmax=7
+#
+# High priority / AC_VI = video
+wmm_ac_vi_aifs=2
+wmm_ac_vi_cwmin=3
+wmm_ac_vi_cwmax=4
+wmm_ac_vi_txop_limit=94
+wmm_ac_vi_acm=0
+# Note: for IEEE 802.11b mode: cWmin=4 cWmax=5 txop_limit=188
+#
+# Highest priority / AC_VO = voice
+wmm_ac_vo_aifs=2
+wmm_ac_vo_cwmin=2
+wmm_ac_vo_cwmax=3
+wmm_ac_vo_txop_limit=47
+wmm_ac_vo_acm=0
+
+ieee80211n=1
+ht_capab=[HT40+][HT40-][SHORT-GI-40][TX-STBC][RX-STBC1][DSSS_CCK-40]
+```
+
+## /etc/hostapd/hostapd5.conf
+```
+logger_syslog=-1
+logger_syslog_level=2
+
+interface=wlp2s0
+bridge=br0
+driver=nl80211
+
+ctrl_interface=/var/run/hostapd
+ctrl_interface_group=0
+
+country_code=CH
+ieee80211d=1
+ieee80211h=1
+
+ssid=xxx
+hw_mode=a
+#channel=auto
+channel=36
+
+wpa=2
+auth_algs=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+wpa_pairwise=TKIP CCMP
+wpa_passphrase=xxx
+
+
+wmm_enabled=1
+# Low priority / AC_BK = background
+wmm_ac_bk_cwmin=4
+wmm_ac_bk_cwmax=10
+wmm_ac_bk_aifs=7
+wmm_ac_bk_txop_limit=0
+wmm_ac_bk_acm=0
+# Note: for IEEE 802.11b mode: cWmin=5 cWmax=10
+#
+# Normal priority / AC_BE = best effort
+wmm_ac_be_aifs=3
+wmm_ac_be_cwmin=4
+wmm_ac_be_cwmax=10
+wmm_ac_be_txop_limit=0
+wmm_ac_be_acm=0
+# Note: for IEEE 802.11b mode: cWmin=5 cWmax=7
+#
+# High priority / AC_VI = video
+wmm_ac_vi_aifs=2
+wmm_ac_vi_cwmin=3
+wmm_ac_vi_cwmax=4
+wmm_ac_vi_txop_limit=94
+wmm_ac_vi_acm=0
+# Note: for IEEE 802.11b mode: cWmin=4 cWmax=5 txop_limit=188
+#
+# Highest priority / AC_VO = voice
+wmm_ac_vo_aifs=2
+wmm_ac_vo_cwmin=2
+wmm_ac_vo_cwmax=3
+wmm_ac_vo_txop_limit=47
+wmm_ac_vo_acm=0
+
+ieee80211n=1
+ht_capab=[HT40+][HT40-][SHORT-GI-40][TX-STBC][RX-STBC1][DSSS_CCK-40]
+
+vht_oper_centr_freq_seg0_idx=42
+
+ieee80211ac=1
+vht_oper_chwidth=1
+vht_capab=[MAX-MPDU-11454][RXLDPC][SHORT-GI-80][TX-STBC-2BY1][RX-STBC-1]
+```
