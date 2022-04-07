@@ -17,9 +17,11 @@ The symptoms of this behavior seem to be these `dmesg` messages:
 
 # Solutions - WIP
 
+## Native compilation in Qemu
+
 There are numerous guides how to overcome this either by re-building the `ath.o` module (https://github.com/twisteroidambassador/arch-linux-ath-user-regd/issues/1) or simply by taking the OpenWRT patch https://gist.github.com/renaudcerrato/02de8b2e8dc013bc71326defd2ef062c/raw/a2db325e520e6442c8c12f7599d64ac1b7596a3e/402-ath_regd_optional.patch
 
-For the time being I went down the easiest but slow route:
+I went down the easiest but very slow route (compilation ran overnight on 12-core CPU):
 * unpack the current `omnia-medkit-<date>.tar.gz`
 * setup binfmt-misc in the distro to properly execute qemu-static for armhf (this depends on the distro, I used this link to setup my Fedora: https://github.com/junaruga/fedora-workshop-multiarch/blob/master/02.system/README.md)
 * chroot to the unpacked armhf tree: `mount -o bind /proc turris/proc/ ; mount -o bind /dev turris/dev ; mount -o bind /sys turris/sys ; chroot /root/turris /bin/bash`
@@ -31,8 +33,9 @@ VERSION=$(uname -r)
 cd linux-${VERSION%%-*}
 wget -O - https://gist.github.com/renaudcerrato/02de8b2e8dc013bc71326defd2ef062c/raw/a2db325e520e6442c8c12f7599d64ac1b7596a3e/402-ath_regd_optional.patch | patch -p1 -b
 
-TODO: Fix the config to add CONFIG_ATH_USER_REGD
-sed -i 's/# CONFIG_ATH_USER_REGD is not set/CONFIG_ATH_USER_REGD=y/' debian/build/build_armhf_none_armmp/.config
+#TODO: Fix the config to add CONFIG_ATH_USER_REGD
+#sed -i 's/# CONFIG_ATH_USER_REGD is not set/CONFIG_ATH_USER_REGD=y/' debian/build/build_armhf_none_armmp/.config
+echo "CONFIG_ATH_USER_REGD=y" >> debian/build/build_armhf_none_armmp/.config
 
 fakeroot debian/rules clean
 fakeroot debian/rules binary-generic
@@ -46,15 +49,18 @@ fakeroot debian/rules binary-generic
 * https://wiki.debian.org/BuildADebianKernelPackage
 
 
-# Alternative approach -- cross-compiling in podman container
+## Cross-compiling the kernel in podman container
 
+This method seems to be more sustainable. However we need to wrap this up to a script to make it easy to update the kernels.
+
+The method (captured from my experiment):
 ```
 sudo podman image pull debian
 sudo mkdir /home/th/build
 sudo podman run --network=host -it --privileged --volume /home/th/build:/build docker.io/library/debian /bin/bash
-sudo podman start -a unruffled_goldwasser
+#sudo podman start -a unruffled_goldwasser
 
-Running the build:
+#Running the build:
 
 cat > /etc/apt/sources.list <<EOF
 deb http://deb.debian.org/debian bullseye main
@@ -69,21 +75,20 @@ apt-get update
 apt install fakeroot git kernel-wedge quilt ccache flex bison libssl-dev dh-exec rsync libelf-dev bc crossbuild-essential-armhf procps vim wget devscripts
 
 apt-get build-dep linux
-apt-get source linux
-
 
 cd /build
+apt-get source linux
+
 wget https://gist.github.com/renaudcerrato/02de8b2e8dc013bc71326defd2ef062c/raw/a2db325e520e6442c8c12f7599d64ac1b7596a3e/402-ath_regd_optional.patch
 
 cd /build/linux-5.10.106/
 
 
-debian/bin/test-patches ../402-ath_regd_optional.patch
+#debian/bin/test-patches ../402-ath_regd_optional.patch # this does not work because the patch needs -p1 to apply
 
 # This triplet is defined in
 #   https://salsa.debian.org/kernel-team/linux/tree/master/debian/config/<ARCH>/
 # and its sub-directories.
-# Here is just an example
 ARCH=armhf
 FEATURESET=none
 FLAVOUR=armmp
@@ -107,10 +112,7 @@ fakeroot make -f debian/rules.gen setup_${ARCH}_${FEATURESET}_${FLAVOUR}
 echo "CONFIG_ATH_USER_REGD=y" >> debian/build/build_armhf_none_armmp/.config
 fakeroot make -f debian/rules.gen binary-arch_${ARCH}_${FEATURESET}_${FLAVOUR}
 
-
-
-
-# Cleanup
+# Exctract the packages and then do the cleanup
 sudo podman ps --all
-sudo podman rm upbeat_lewin
+sudo podman rm unruffled_goldwasser
 ```
