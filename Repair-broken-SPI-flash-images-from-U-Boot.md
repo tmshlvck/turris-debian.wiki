@@ -1,4 +1,6 @@
-This applies to Turris Omnia
+This is outdated (04/2022). Please refer to the U-Boot update procedure in the official Turris web and/or to the main Wiki page.
+
+## Omnia
 
 Stop U-Boot to prompt and run the following (assuming we want to update the rescue image and we have the image on USB flash disk in path `usr/share/rescue-image/image.fit.lzma`).
 
