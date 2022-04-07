@@ -1,4 +1,6 @@
-# Prerequisites
+# Image building
+
+## Prerequisites
 
 The following packages on debian(-based) systems:
 * git
@@ -6,7 +8,7 @@ The following packages on debian(-based) systems:
 * devscripts
 * kernel-package
 
-# Generating Debian image
+## Generating Debian image
 
 This repository contains the script **create-medkit.sh** which creates an image called **omnia-medkit.tar.gz**.
 
@@ -14,7 +16,7 @@ This tar.gz is the OS image for Turris Omnia reflash utility. The utility reside
 
 You can enter the rescue system and run re-flash utility by long-pressing of reset button.
 
-When the reset button is depressed the LEDs form a one-bit counter that increases each 2 seconds. The counter indicate the boot mode:
+When the reset button is pushed and hold the LEDs form a counter (= number of LEDs on) that increases each 2 seconds. The counter indicate the boot mode:
 * 1=normal
 * 2=snapshot rollback
 * 3=factory reset
@@ -25,7 +27,7 @@ LEDs slowly change color from green to red to indicate time to next LED. The res
 
 # Installation of Debian image on Turris Omnia router
 
-It is extremely simple:
+It is straight-forward:
 * Just take any USB flash.
 * Create a msdos disklabel on the disk.
 * Create the first partition on the disk.
@@ -35,8 +37,9 @@ It is extremely simple:
 * Depress reset button and wait until 4 LEDs are lit. Then release.
 * Connect serial console and wait for Debian image to boot. It will take 1-2 minutes.
 
-# Adding SFP/PHY autodetection function to U-Boot
+## DEPRECATED: Adding SFP/PHY autodetection function to U-Boot
 
+This is not needed for newer images (both Turris OS and Debian), because we use `boot.scr` to do this.
 Stop U-Boot boot process and modify the environment by the following commands:
 
 `setenv mmcboot 'run selectwan; setenv bootargs \"$bootargs cfg80211.freg=$regdomain\"; btrload mmc 0 0x01000000 boot/zImage @; btrload mmc 0 0x02000000 boot/dtb-wan$wan @; bootz 0x01000000 - 0x02000000'`
@@ -50,9 +53,9 @@ If you break boot just stop boot process in U-Boot and run:
 
 `env default -a`
 
-# Dual-booting Debian + TurrisOS
+## Dual-booting Debian + TurrisOS
 
-It is also simple:
+Procedure:
 * Connect to the router.
 * Create new subvolume @debian on eMMC BtrFS filesystem.
 * Unpack the resulting omnia-medkit.tar.gz .
@@ -67,9 +70,9 @@ setenv debboot 'setenv bootargs $debbootargs; btrload mmc 0 0x01000000 boot/zIma
 setenv debbootargs "earlyprintk console=ttyS0,115200 rootfstype=btrfs rootdelay=2 root=b301 rootflags=subvol=@debian,commit=5 rw"
 ```
 
-# Installation of Debian on Turris Omnia router with mSATA SSD
+## Installation of Debian on Turris Omnia router with mSATA SSD
 
-## Further prerequisites:
+### Further prerequisites:
 * latest u-boot
 * mSATA SSD which will be put into slot "CN7" after preparation
 * omnia-medkit-date.tar.gz which contains the debian os
@@ -77,7 +80,7 @@ setenv debbootargs "earlyprintk console=ttyS0,115200 rootfstype=btrfs rootdelay=
 _side note: the following procedure has been tested with the omnia-medkit-20210609.tar on a turris omnia (black edition)_
 _side note: It should work universally though. (Tested with bullseye images.)_
 
-## Preparing the mSATA SSD:
+### Preparing the mSATA SSD:
 list all disks and find the correct SSD device, in this case we use sda
 ```
 fdisk -l
