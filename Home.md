@@ -40,6 +40,7 @@ It is straight-forward:
 ## DEPRECATED: Adding SFP/PHY autodetection function to U-Boot
 
 This is not needed for newer images (both Turris OS and Debian), because we use `boot.scr` to do this.
+
 Stop U-Boot boot process and modify the environment by the following commands:
 
 `setenv mmcboot 'run selectwan; setenv bootargs \"$bootargs cfg80211.freg=$regdomain\"; btrload mmc 0 0x01000000 boot/zImage @; btrload mmc 0 0x02000000 boot/dtb-wan$wan @; bootz 0x01000000 - 0x02000000'`
