@@ -1,4 +1,4 @@
-This is outdated (04/2022). Please refer to the U-Boot update procedure in the official Turris web and/or to the main Wiki page.
+This is outdated (04/2022). Please refer to the U-Boot update procedure in the official Turris web and/or to the home Wiki page.
 
 ## Omnia
 
