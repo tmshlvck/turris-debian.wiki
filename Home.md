@@ -74,7 +74,7 @@ setenv debbootargs "earlyprintk console=ttyS0,115200 rootfstype=btrfs rootdelay=
 ## Installation of Debian on Turris Omnia router with mSATA SSD
 
 ### Further prerequisites:
-* latest u-boot
+* latest [u-boot](https://openwrt.org/toh/turris/turris_omnia?s[]=turris&s[]=omnia#bootloader_mods)
 * mSATA SSD which will be put into slot "CN7" after preparation
 * omnia-medkit-date.tar.gz which contains the debian os
 
