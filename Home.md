@@ -120,7 +120,8 @@ tar -xzf /home/omnia-medkit-*.tar.gz
 ln -s \@/boot/boot.scr /mnt/ssd/boot.scr
 ```
 
-chroot to the new root on the SSD and re-generate the `boot.scr`:
+(Optional step:) chroot to the new root on the SSD and re-generate the `boot.scr`:
+_This step is not possible with certain version of Turris recscue where busybox does not have chroot util._
 ```
 chroot /mnt/ssd/\@/
 /etc/kernel/postinst.d/z99-genbootscr -r /dev/sda1
