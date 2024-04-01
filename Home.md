@@ -3,14 +3,12 @@
 ## Prerequisites
 
 The following packages on debian(-based) systems:
-* git
-* gcc-arm-linux-gnueabihf
-* devscripts
-* kernel-package
+* podman
 
 ## Generating Debian image
 
-This repository contains the script **create-medkit.sh** which creates an image called **omnia-medkit.tar.gz**.
+To create an unified build environment run **build_in_podman.sh**. After the script finishes it enters the build environment and mounts the repo to **/repo**.
+This repository contains the script **create-medkit.sh** in **omnia** directory, which can create an image called **omnia-medkit-<date>.tar.gz**.
 
 This tar.gz is the OS image for Turris Omnia reflash utility. The utility resides in the Turris Omnia rescue system in SPI flash, next to U-Boot. The main system is placed on eMMC drive, which is independent from the SPI flash.
 
@@ -28,31 +26,22 @@ LEDs slowly change color from green to red to indicate time to next LED. The res
 # Installation of Debian image on Turris Omnia router
 
 It is straight-forward:
-* Just take any USB flash.
-* Create a msdos disklabel on the disk.
+* Obtain USB flash drive.
+* Create a **msdos** disklabel on the disk.
 * Create the first partition on the disk.
 * Format the partition with ext2/3/4.
-* Write the resulting omnia-medkit.tar.gz to the partition. Unmount.
+* Write the resulting omnia-medkit-<date>.tar.gz to the partition. Unmount.
 * Plug the USB flash to Turris Omnia.
-* Depress reset button and wait until 4 LEDs are lit. Then release.
+* Press reset button and wait until 4 LEDs are lit. Then release.
 * Connect serial console and wait for Debian image to boot. It will take 1-2 minutes.
 
-## DEPRECATED: Adding SFP/PHY autodetection function to U-Boot
+## Fixup file capabilities
 
-This is not needed for newer images (both Turris OS and Debian), because we use `boot.scr` to do this.
+In Debian Bookworm the file capabilities are used for `ping` utility to open needed privileged sockets. The Omnia install procedure, however, strips the caps from the `ping` binary. Therefore the following step is necessary to fix the capabilities:
 
-Stop U-Boot boot process and modify the environment by the following commands:
-
-`setenv mmcboot 'run selectwan; setenv bootargs \"$bootargs cfg80211.freg=$regdomain\"; btrload mmc 0 0x01000000 boot/zImage @; btrload mmc 0 0x02000000 boot/dtb-wan$wan @; bootz 0x01000000 - 0x02000000'`
-
-`setenv selectwan 'i2c bus 0; i2c mw 0x70 0x0f 0x0f; i2c read 0x71 0x0 1 0x00FFFFF1; setexpr.b sfppin *0x00FFFFF1 \\& 0x10; if test $sfppin -gt 0; then echo PHY; setenv wan phy; else echo SFP; setenv wan sfp; fi'
-`
-
-Warning: This can break boot with legacy Debian Image or old (pre 4.0) Turris OS.
-
-If you break boot just stop boot process in U-Boot and run:
-
-`env default -a`
+```
+setcap cap_net_raw+ep /usr/bin/ping
+```
 
 ## Dual-booting Debian + TurrisOS
 
