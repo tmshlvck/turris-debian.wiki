@@ -7,8 +7,8 @@ The following packages on debian(-based) systems:
 
 ## Generating Debian image
 
-To create an unified build environment run **build_in_podman.sh**. After the script finishes it enters the build environment and mounts the repo to **/repo**.
-This repository contains the script **create-medkit.sh** in **omnia** directory, which can create an image called **omnia-medkit-<date>.tar.gz**.
+To create an unified build environment run `build_in_podman.sh`. After the script finishes it enters the build environment and mounts the repo to `/repo`.
+This repository contains the script `create-medkit.sh` in `omnia/` directory, which can create an image called `omnia-medkit-<date>.tar.gz`.
 
 This tar.gz is the OS image for Turris Omnia reflash utility. The utility resides in the Turris Omnia rescue system in SPI flash, next to U-Boot. The main system is placed on eMMC drive, which is independent from the SPI flash.
 
@@ -27,10 +27,10 @@ LEDs slowly change color from green to red to indicate time to next LED. The res
 
 It is straight-forward:
 * Obtain USB flash drive.
-* Create a **msdos** disklabel on the disk.
+* Create a `msdos` disklabel on the disk.
 * Create the first partition on the disk.
 * Format the partition with ext2/3/4.
-* Write the resulting omnia-medkit-<date>.tar.gz to the partition. Unmount.
+* Write the resulting `omnia-medkit-<date>.tar.gz` to the partition. Unmount.
 * Plug the USB flash to Turris Omnia.
 * Press reset button and wait until 4 LEDs are lit. Then release.
 * Connect serial console and wait for Debian image to boot. It will take 1-2 minutes.
@@ -43,7 +43,7 @@ In Debian Bookworm the file capabilities are used for `ping` utility to open nee
 setcap cap_net_raw+ep /usr/bin/ping
 ```
 
-## Dual-booting Debian + TurrisOS
+## Dual-booting Debian + TurrisOS (obsolete)
 
 Procedure:
 * Connect to the router.
