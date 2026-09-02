@@ -162,7 +162,8 @@ umount /mnt/ssd
 ## Preparing the boot environment and first boot
 Boot the Turris Omnia with a connected serial console and prevent it from autobooting (press any key to stop autoboot). Following commands are needed to set the correct boot-order/ directory.
 ```
-saveenv boot_targets "scsi0 mmc0 usb0 pxe dhcp"
+setenv boot_targets "scsi0 mmc0 usb0 pxe dhcp"
+saveenv
 boot
 ```
 
